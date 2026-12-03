@@ -2,7 +2,7 @@ const partnerKeys = {};
 
 let ownPrivateKey;
 
-const PARTNER_PUBLIC_KEY_FIELD = "(To Be Added)"
+const PARTNER_PUBLIC_KEY_FIELD = "GETSUYOUBI_ID.public_key"
 const OWN_PRIVATE_KEY_FIELD = "signature.private_key";
 
 function requireField(data, field){
@@ -14,11 +14,11 @@ function requireField(data, field){
 }
 
 async function loadPartnerKeys(){
-    const response = await fetch(`${process.env.HASHICORP_URL}/v1/{process.env.HASHICORP_SECRET_PATH}`, {
-        headers: {"X-Vault-Token": process.env.HASHCORP_TOKEN}
+    const response = await fetch(`${process.env.HASHICORP_URL}/v1/${process.env.HASHICORP_SECRET_PATH}`, {
+        headers: {"X-Vault-Token": process.env.HASHICORP_TOKEN}
     });
     if(!response.ok){
-        throw new Error(`Vault request failed with status ${response.status}`);
+        throw new Error(`Vault request failed with status ${response.status} for ${process.env.HASHICORP_URL}/v1/${process.env.HASHICORP_SECRET_PATH}`);
     }
 
     const body = await response.json();
