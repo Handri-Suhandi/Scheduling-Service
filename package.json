@@ -9,7 +9,7 @@
     "test": "node --test"
   },
   "engines": {
-    "Node": ">=18"
+    "node": ">=18"
   },
   "repository": {
     "type": "git",

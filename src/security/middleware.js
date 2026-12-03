@@ -4,14 +4,15 @@ const {getPartnerPublicKey} = require("./partners");
 
 const MAX_DRIFT_MS = 5 * 60 * 1000;
 
-const skipVerification = process.env.SKIP_SIGNATURE_VERIFICATION === "true";
+const skipVerification = process.env.SIGNATURE_VALIDATION_ENABLED === "false";
+const environment = process.env.NODE_ENV || "unset";
 
-if(skipVerification && process.env.NODE_ENV === "production"){
-    throw new Error("SKIP_SIGNATURE_VERIFICATION must not be set in production");
+if(skipVerification && !["development", "local", "test"].includes(process.env.NODE_ENV)){
+    throw new Error(`SIGNATURE_VALIDATION_ENABLED=false is not allowed in environment: ${environment}`);
 }
 
 if(skipVerification){
-    console.warn("WARNING: signature verification is disabled");
+    console.warn(`WARNING: signature verification is DISABLED: ${environment}`);
 }
 
 function reject(res, message) {
@@ -20,6 +21,7 @@ function reject(res, message) {
 
 function signatureMiddleware(req, res, next) {
     if(skipVerification){
+        console.warn(`WARNING: signature validation skipped for this request (environment: ${environment})`)
         const rawBody = typeof req.body === "string" ? req.body : "";
         try{
             req.body = JSON.parse(rawBody);

@@ -1,5 +1,5 @@
 const result = require("dotenv").config()
-if(result.error){
+if(result.error && result.error.code !== "ENOENT"){
     throw result.error;
 }
 
@@ -40,6 +40,12 @@ async function main(){
         console.log(`Scheduling Service listening on port ${port}`);
     });
 
+    if(!skipVerification){
+        setInterval(() => {
+            loadPartnerKeys().catch((err) => console.error("Key refresh failed", err));
+        }, 10 * 60 * 1000).unref();
+    }
+
     function shutdown() {
         server.close(async() => {
             await pool.end();
@@ -50,4 +56,7 @@ async function main(){
     process.on("SIGINT", shutdown);
 }
 
-main();
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});
