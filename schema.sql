@@ -1,5 +1,5 @@
 create table account (
-id bigint not null auto_increment,
+id char(32) not null,
 partner varchar(64) not null,
 partner_user_id varchar(128) not null,
 email varchar(255) not null,
@@ -13,7 +13,7 @@ unique key uq_account_partner_user_id (partner_user_id)
 
 create table schedule (
 id varchar(32) not null,
-account_id bigint not null,
+account_id char(32) not null,
 title varchar(256) not null,
 description text null,
 type varchar(16) not null,
@@ -43,7 +43,7 @@ constraint fk_reminder_schedule foreign key (schedule_id) references schedule (i
 ) ENGINE=InnoDB default CHARSET=utf8mb4;
 
 create table request_log (
-id bigint not null auto_increment,
+id char(32) not null,
 partner varchar(64) not null,
 request_id char(32) not null,
 response_body text not null,
