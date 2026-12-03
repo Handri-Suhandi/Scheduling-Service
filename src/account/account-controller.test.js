@@ -4,6 +4,7 @@ const assert = require("node:assert");
 for (const name of ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]) {
     process.env[name] = "unused";
 }
+process.env.DB_PORT = "3306"
 
 const repository = require("./account-repository");
 const { accountInfo } = require("./account-controller");
