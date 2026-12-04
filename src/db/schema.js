@@ -1,4 +1,4 @@
-const {mysqlTable, char, varchar, mysqlEnum} = require("drizzle-orm/mysql-core");
+const {mysqlTable, char, varchar, mysqlEnum, text, datetime, int} = require("drizzle-orm/mysql-core");
 
 const account = mysqlTable("account", {
     id: char("id", {length: 32}).primaryKey(),
