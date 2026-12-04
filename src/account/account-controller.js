@@ -1,10 +1,7 @@
 const {success, failure} = require("../common/response");
 const repository = require("./account-repository");
 const crypto = require("node:crypto");
-
-function isNonBlank(value){
-    return typeof value === "string" && value.trim() !== "";
-}
+const {isNonBlank} = require("../common/validation");
 
 function badRequest(res){
     return res.status(200).json({...failure("BAD_REQUEST", "Invalid Field"), status: null});
