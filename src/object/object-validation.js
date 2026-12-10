@@ -1,4 +1,4 @@
-const {isNonBlank} = require("../common/validation");
+import {isNonBlank} from "../common/validation.js";
 
 const SCHEDULE_TYPES = ["NORMAL", "ALL_DAY"];
 const SCHEDULE_REPEATS = ["ONE_TIME", "WEEKDAY", "WEEKEND", "WEEKLY", "MONTHLY", "YEARLY"];
@@ -107,4 +107,4 @@ function isValidObjectData(scenario, objectData){
     return false;
 }
 
-module.exports = {isValidCommonFields, isValidObjectData, parseUtcTimestamp, MINUTES_PER_LEVEL};
+export {isValidCommonFields, isValidObjectData, parseUtcTimestamp, MINUTES_PER_LEVEL};

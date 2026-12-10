@@ -1,7 +1,7 @@
-const {success, failure} = require("../common/response");
-const repository = require("./account-repository");
-const crypto = require("node:crypto");
-const {isNonBlank} = require("../common/validation");
+import {success, failure} from "../common/response.js";
+import repository from "./account-repository.js";
+import crypto from "node:crypto";
+import {isNonBlank} from "../common/validation.js";
 
 function badRequest(res){
     return res.status(200).json({...failure("BAD_REQUEST", "Invalid Field"), status: null});
@@ -59,4 +59,4 @@ async function accountBind(req, res){
     return res.status(200).json(success({token: account.token, status: "ENABLED"}));
 }
 
-module.exports = {accountInfo, accountBind};
+export {accountInfo, accountBind};

@@ -1,4 +1,4 @@
-const crypto = require("node:crypto");
+import crypto from "node:crypto";
 
 function sign(partnerId, epochMilli, payload, privateKey){
     const signingPayload = `${partnerId}+${epochMilli}+${payload}`;
@@ -8,4 +8,4 @@ function sign(partnerId, epochMilli, payload, privateKey){
     .sign(privateKey, "base64");
 }
 
-module.exports = {sign};
+export {sign};

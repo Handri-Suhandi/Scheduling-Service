@@ -1,14 +1,10 @@
-const result = require("dotenv").config()
-if(result.error && result.error.code !== "ENOENT"){
-    throw result.error;
-}
-
-const express = require("express");
-const  {success, failure} = require("./common/response");
-const {signatureMiddleware, skipVerification} = require("./security/middleware");
-const {accountInfo, accountBind} = require("./account/account-controller");
-const {pool} = require("./db/connection");
-const {loadPartnerKeys} = require("./security/partners");
+import "./env.js";
+import express from "express";
+import {success, failure} from "./common/response.js";
+import {signatureMiddleware, skipVerification} from "./security/middleware.js";
+import {accountInfo, accountBind} from "./account/account-controller.js";
+import {pool} from "./db/connection.js";
+import {loadPartnerKeys} from "./security/partners.js";
 
 const app = express();
 

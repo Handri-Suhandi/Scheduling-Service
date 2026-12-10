@@ -1,4 +1,4 @@
-const {mysqlTable, char, varchar, mysqlEnum, text, datetime, int} = require("drizzle-orm/mysql-core");
+import {mysqlTable, char, varchar, mysqlEnum, text, datetime, int} from "drizzle-orm/mysql-core";
 
 const account = mysqlTable("account", {
     id: char("id", {length: 32}).primaryKey(),
@@ -39,4 +39,4 @@ const requestLog = mysqlTable("request_log", {
     responseBody: text("response_body").notNull(),
 });
 
-module.exports = {account, schedule, reminder, requestLog};
+export {account, schedule, reminder, requestLog};

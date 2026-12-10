@@ -1,7 +1,7 @@
-const crypto = require("crypto");
-const {eq} = require("drizzle-orm");
-const {db} = require("../db/connection");
-const {account} = require("../db/schema");
+import crypto from "node:crypto";
+import {eq} from "drizzle-orm";
+import {db} from "../db/connection.js";
+import {account} from "../db/schema.js";
 
 async function findByPartnerUserId(partnerUserId){
     const rows = await db
@@ -24,4 +24,4 @@ async function insertAccount(partner, partnerUserId, email, token){
         .onDuplicateKeyUpdate({set: {partnerUserId}});
 }
 
-module.exports = {findByPartnerUserId, insertAccount};
+export default {findByPartnerUserId, insertAccount};

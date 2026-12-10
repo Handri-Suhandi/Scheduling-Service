@@ -1,6 +1,6 @@
-const test = require("node:test");
-const assert = require("node:assert");
-const {isValidCommonFields, isValidObjectData, parseUtcTimestamp} = require("./object-validation");
+import test from "node:test";
+import assert from "node:assert";
+import {isValidCommonFields, isValidObjectData, parseUtcTimestamp} from "./object-validation.js";
 
 const REQUEST_ID = "3f2a9c7e1b4d8f6a2c5e9b0d4f7a1c3e";
 
