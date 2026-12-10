@@ -1,19 +1,9 @@
 import {success, failure} from "../common/response.js";
 import repository from "./account-repository.js";
-import crypto from "node:crypto";
-import {isNonBlank} from "../common/validation.js";
+import {isNonBlank, tokenMatches} from "../common/validation.js";
 
 function badRequest(res){
     return res.status(200).json({...failure("BAD_REQUEST", "Invalid Field"), status: null});
-}
-
-function tokenMatches(provided, stored) {
-    if (!isNonBlank(provided) || !isNonBlank(stored)) {
-        return false;
-    }
-    const a = Buffer.from(provided, "utf8");
-    const b = Buffer.from(stored, "utf8");
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 async function accountInfo(req, res){

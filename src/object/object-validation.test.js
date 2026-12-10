@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
-import {isValidCommonFields, isValidObjectData, parseUtcTimestamp} from "./object-validation.js";
+import {isValidCommonFields, isValidObjectData, formatUtcTimestamp, parseUtcTimestamp} from "./object-validation.js";
 
 const REQUEST_ID = "3f2a9c7e1b4d8f6a2c5e9b0d4f7a1c3e";
 
@@ -133,4 +133,13 @@ test("parseUtcTimestamp returns epoch millis for a valid timestamp", () => {
 test("parseUtcTimestamp returns NaN for an invalid timestamp", () => {
     assert.ok(Number.isNaN(parseUtcTimestamp("not a date")));
     assert.ok(Number.isNaN(parseUtcTimestamp(undefined)));
+});
+
+test("formatUtcTimestamp gives yyyy-MM-dd HH:mm:ss in UTC", () => {
+    assert.strictEqual(formatUtcTimestamp(Date.UTC(2026, 9, 27, 10, 0, 0)), "2026-10-27 10:00:00");
+});
+
+test("formatUtcTimestamp and parseUtcTimestamp are inverse", () => {
+    const text = "2026-12-31 23:59:59";
+    assert.strictEqual(formatUtcTimestamp(parseUtcTimestamp(text)), text);
 });

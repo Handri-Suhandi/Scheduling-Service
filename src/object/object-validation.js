@@ -22,6 +22,10 @@ function isOptionalText(value, maxLength){
     return typeof value === "string" && value.length <= maxLength;
 }
 
+function formatUtcTimestamp(millis){
+    return new Date(millis).toISOString().slice(0, 19).replace("T", " ");
+}
+
 function parseUtcTimestamp(value){
     if(typeof value !== "string" || !TIMESTAMP_PATTERN.test(value)){
         return NaN;
@@ -30,8 +34,7 @@ function parseUtcTimestamp(value){
     if(Number.isNaN(millis)){
         return NaN;
     }
-    const roundTrip = new Date(millis).toISOString().slice(0, 19).replace("T", " ");
-    return roundTrip === value ? millis : NaN;
+    return formatUtcTimestamp(millis) === value ? millis : NaN;
 }
 
 function isValidCommonFields(body){
@@ -107,4 +110,4 @@ function isValidObjectData(scenario, objectData){
     return false;
 }
 
-export {isValidCommonFields, isValidObjectData, parseUtcTimestamp, MINUTES_PER_LEVEL};
+export {isValidCommonFields, isValidObjectData,formatUtcTimestamp, parseUtcTimestamp, MINUTES_PER_LEVEL};
