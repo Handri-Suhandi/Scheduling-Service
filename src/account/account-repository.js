@@ -1,11 +1,12 @@
-import crypto from "node:crypto";
 import {eq} from "drizzle-orm";
 import {db} from "../db/connection.js";
 import {account} from "../db/schema.js";
+import {newId} from "../db/id.js";
 
 async function findByPartnerUserId(partnerUserId){
     const rows = await db
         .select({
+            id: account.id,
             partner: account.partner,
             partner_user_id: account.partnerUserId,
             token: account.token,
@@ -20,7 +21,7 @@ async function findByPartnerUserId(partnerUserId){
 async function insertAccount(partner, partnerUserId, email, token){
     await db
         .insert(account)
-        .values({id: crypto.randomUUID().replaceAll("-", ""), partner, partnerUserId, email, token})
+        .values({id: newId(), partner, partnerUserId, email, token})
         .onDuplicateKeyUpdate({set: {partnerUserId}});
 }
 
