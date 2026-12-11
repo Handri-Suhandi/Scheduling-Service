@@ -19,6 +19,7 @@ const schedule = mysqlTable("schedule", {
     endTime: datetime("end_time", {mode: "string"}),
     location: varchar("location", {length: 256}),
     repeatType: varchar("repeat_type", {length: 16}).notNull(),
+    status: varchar("status", {length: 16}).notNull().default("ACTIVE"),
 });
 
 const reminder = mysqlTable("reminder", {

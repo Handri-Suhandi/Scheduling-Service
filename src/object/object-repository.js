@@ -17,7 +17,7 @@ async function findSchedule(accountId, scheduleId){
     const rows = await db
         .select({id: schedule.id, type: schedule.type, startTime: schedule.startTime})
         .from(schedule)
-        .where(and(eq(schedule.id, scheduleId), eq(schedule.accountId, accountId)))
+        .where(and(eq(schedule.id, scheduleId), eq(schedule.accountId, accountId), eq(schedule.status, "ACTIVE")))
         .limit(1);
     return rows[0];
 }
