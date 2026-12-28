@@ -52,8 +52,8 @@ async function objectCreate(req, res){
         return res.json(badRequest());
     }
 
-    const account = await accountRepository.findByPartnerUserId(body.partnerUserId);
-    if(!account || account.partner !== req.partner || !tokenMatches(body.token, account.token)){
+    const account = await accountRepository.findByPartnerUserId(req.partner, body.partnerUserId);
+    if(!account || !tokenMatches(body.token, account.token)){
         return res.json(badRequest());
     }
     if(account.status === "FROZEN"){
