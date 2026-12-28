@@ -1,9 +1,9 @@
 const crypto = require("crypto");
-const {eq} = require("drizzle-orm");
+const {and, eq} = require("drizzle-orm");
 const {db} = require("../db/connection");
 const {account} = require("../db/schema");
 
-async function findByPartnerUserId(partnerUserId){
+async function findByPartnerUserId(partner, partnerUserId){
     const rows = await db
         .select({
             partner: account.partner,
@@ -12,7 +12,7 @@ async function findByPartnerUserId(partnerUserId){
             status: account.status,
         })
         .from(account)
-        .where(eq(account.partnerUserId, partnerUserId))
+        .where(and(eq(account.partner, partner), eq(account.partnerUserId, partnerUserId)))
         .limit(1);
     return rows[0];
 }
