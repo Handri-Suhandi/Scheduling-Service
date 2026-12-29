@@ -67,10 +67,12 @@ test("unknown account status is an error, not REGISTERED", async () => {
 });
 
 let insertCalls = 0;
+let lastInsert;
 
 async function callBind(body, foundAccount, partner = PARTNER) {
     insertCalls = 0;
-    repository.insertAccount = async () => { insertCalls++; };
+    lastInsert = undefined;
+    repository.insertAccount = async (...args) => { insertCalls++; lastInsert = args; };
     repository.findByPartnerUserId = async (...args) => { lastLookup = args; return foundAccount; };
     let result;
     const res = {
@@ -128,4 +130,15 @@ test("bind replay does not insert a different token", async () => {
     const result = await callBind({ ...bindBody, registrationData: { email: "x@y.com", token: "other" } }, account);
     assert.strictEqual(result.token, "tok123");
     assert.strictEqual(result.status, "ENABLED");
+});
+
+test("bind generates a new account token and stores the partner token separately", async () => {
+    await callBind(bindBody, account);
+    const [partner, partnerUserId, email, partnerToken, generatedToken] = lastInsert;
+    assert.strictEqual(partner, PARTNER);
+    assert.strictEqual(partnerUserId, "user1");
+    assert.strictEqual(email, "a@b.com");
+    assert.strictEqual(partnerToken, "tok123");
+    assert.strictEqual(generatedToken.length, 32);
+    assert.notStrictEqual(generatedToken, partnerToken);
 });

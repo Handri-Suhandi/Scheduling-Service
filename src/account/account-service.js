@@ -31,8 +31,9 @@ async function getInfo(partner, partnerUserId, token){
     throw new Error(`Unexpected account status: ${account.status}`);
 }
 
-async function bind(partner, partnerUserId, email, token){
-    await repository.insertAccount(partner, partnerUserId, email, token);
+async function bind(partner, partnerUserId, email, partnerToken){
+    const token = crypto.randomBytes(16).toString("hex");
+    await repository.insertAccount(partner, partnerUserId, email, partnerToken, token);
     const account = await repository.findByPartnerUserId(partner, partnerUserId);
     return {token: account.token, status: account.status};
 }

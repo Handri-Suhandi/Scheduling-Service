@@ -17,10 +17,10 @@ async function findByPartnerUserId(partner, partnerUserId){
     return rows[0];
 }
 
-async function insertAccount(partner, partnerUserId, email, token){
+async function insertAccount(partner, partnerUserId, email, partnerToken, token){
     await db
         .insert(account)
-        .values({id: crypto.randomUUID().replaceAll("-", ""), partner, partnerUserId, email, token})
+        .values({id: crypto.randomUUID().replaceAll("-", ""), partner, partnerUserId, email, partnerToken, token})
         .onDuplicateKeyUpdate({set: {partnerUserId}});
 }
 
