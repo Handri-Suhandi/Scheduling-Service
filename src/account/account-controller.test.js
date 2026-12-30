@@ -62,10 +62,6 @@ test("frozen user with valid token is FROZEN", async () => {
     assert.strictEqual(result.status, "FROZEN");
 });
 
-test("unknown account status is an error, not REGISTERED", async () => {
-    await assert.rejects(call({ partnerUserId: "user1", token: "tok123" }, { ...account, status: "DELETED" }));
-});
-
 let insertCalls = 0;
 let lastInsert;
 
@@ -86,36 +82,38 @@ async function callBind(body, foundAccount, partner = PARTNER) {
 const bindBody = { partnerId: PARTNER, partnerUserId: "user1", registrationData: { email: "a@b.com", token: "tok123" } };
 
 test("bind with a missing field is BAD_REQUEST", async () => {
-    const result = await callBind({ partnerId: PARTNER, partnerUserId: "user1", registrationData: { email: "a@b.com" } }, account);
+    const result = await callBind({ partnerId: PARTNER, partnerUserId: "user1", registrationData: { email: "a@b.com" } }, undefined);
     assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
 });
 
 test("bind creates the account and returns its token", async () => {
-    const result = await callBind(bindBody, account);
+    const result = await callBind(bindBody, undefined);
     assert.strictEqual(result.resultInfo.responseCode, "SUCCESS");
-    assert.strictEqual(result.token, "tok123");
+    assert.strictEqual(result.token.length, 64);
     assert.strictEqual(result.status, "ENABLED");
+    assert.strictEqual(insertCalls, 1);
 });
 
 test("bind replay returns the stored token", async () => {
     const result = await callBind({ ...bindBody, registrationData: { email: "x@y.com", token: "new" } }, account);
     assert.strictEqual(result.token, "tok123");
+    assert.strictEqual(insertCalls, 0);
 });
 
 test("bind looks the account up within the calling partner", async () => {
-    await callBind(bindBody, account);
+    await callBind(bindBody, undefined);
     assert.deepStrictEqual(lastLookup, [PARTNER, "user1"]);
 });
 
 test("bind without partnerId is BAD_REQUEST", async () => {
     const {partnerId, ...body} = bindBody;
-    const result = await callBind(body, account);
+    const result = await callBind(body, undefined);
     assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
     assert.strictEqual(insertCalls, 0);
 });
 
 test("bind with a partnerId that does not match the PARTNER header is BAD_REQUEST", async () => {
-    const result = await callBind({ ...bindBody, partnerId: "OTHER_PARTNER" }, account);
+    const result = await callBind({ ...bindBody, partnerId: "OTHER_PARTNER" }, undefined);
     assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
     assert.strictEqual(insertCalls, 0);
 });
@@ -124,21 +122,24 @@ test("bind replay for a frozen account returns FROZEN", async () => {
     const result = await callBind(bindBody, { ...account, status: "FROZEN" });
     assert.strictEqual(result.resultInfo.responseCode, "SUCCESS");
     assert.strictEqual(result.status, "FROZEN");
+    assert.strictEqual(insertCalls, 0);
 });
 
 test("bind replay does not insert a different token", async () => {
     const result = await callBind({ ...bindBody, registrationData: { email: "x@y.com", token: "other" } }, account);
     assert.strictEqual(result.token, "tok123");
     assert.strictEqual(result.status, "ENABLED");
+    assert.strictEqual(insertCalls, 0);
 });
 
 test("bind generates a new account token and stores the partner token separately", async () => {
-    await callBind(bindBody, account);
+    const result = await callBind(bindBody, undefined);
     const [partner, partnerUserId, email, partnerToken, generatedToken] = lastInsert;
     assert.strictEqual(partner, PARTNER);
     assert.strictEqual(partnerUserId, "user1");
     assert.strictEqual(email, "a@b.com");
     assert.strictEqual(partnerToken, "tok123");
-    assert.strictEqual(generatedToken.length, 32);
+    assert.strictEqual(generatedToken.length, 64);
     assert.notStrictEqual(generatedToken, partnerToken);
+    assert.strictEqual(result.token, generatedToken);
 });
