@@ -3,12 +3,13 @@ id char(32) not null,
 partner varchar(64) not null,
 partner_user_id varchar(128) not null,
 email varchar(255) not null,
+partner_token varchar(255) not null,
 token varchar(255) not null,
 status enum('ENABLED','FROZEN') not null default 'ENABLED',
 created_at datetime not null default current_timestamp,
 updated_at datetime not null default current_timestamp on update current_timestamp,
 primary key(id),
-unique key uq_account_partner_user_id (partner_user_id)
+unique key uq_account_partner_partner_user_id (partner, partner_user_id)
 ) ENGINE=InnoDB default CHARSET=utf8mb4;
 
 create table schedule (
@@ -40,7 +41,7 @@ status varchar(16) not null default 'PENDING',
 created_at datetime not null default current_timestamp,
 updated_at datetime not null default current_timestamp on update current_timestamp,
 primary key(id),
-constraint fk_reminder_schedule foreign key (schedule_id) references schedule (id) on delete cascade
+constraint fk_reminder_schedule foreign key (schedule_id) references schedule (id)
 ) ENGINE=InnoDB default CHARSET=utf8mb4;
 
 create table request_log (

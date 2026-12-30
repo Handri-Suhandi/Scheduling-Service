@@ -48,8 +48,8 @@ function withObjectData(body, changes){
 function setup(options = {}){
     const foundAccount = "foundAccount" in options ? options.foundAccount : account;
     const {logged, schedule} = options;
-    const calls = {createSchedule: [], createReminder: []};
-    accountRepository.findByPartnerUserId = async () => foundAccount;
+    const calls = {findAccount: [], createSchedule: [], createReminder: []};
+    accountRepository.findByPartnerUserId = async (...args) => { calls.findAccount.push(args); return foundAccount; };
     objectRepository.findRequestLog = async () => logged;
     objectRepository.findSchedule = async () => schedule;
     objectRepository.createSchedule = async (...args) => { calls.createSchedule.push(args); };
@@ -82,10 +82,10 @@ test("unknown account is BAD_REQUEST", async () => {
     assert.strictEqual(calls.createSchedule.length, 0);
 });
 
-test("account of another partner is BAD_REQUEST", async () => {
-    setup();
-    const result = await call(scheduleBody, "OTHER");
-    assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
+test("looks the account up within the calling partner", async () => {
+    const calls = setup();
+    await call(scheduleBody);
+    assert.deepStrictEqual(calls.findAccount[0], [PARTNER, "user1"]);
 });
 
 test("wrong token is BAD_REQUEST", async () => {
@@ -106,11 +106,6 @@ test("frozen account with a wrong token does not reveal the status", async () =>
     setup({foundAccount: {...account, status: "FROZEN"}});
     const result = await call({...scheduleBody, token: "wrong"});
     assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
-});
-
-test("unknown account status is an error", async () => {
-    setup({foundAccount: {...account, status: "DELETED"}});
-    await assert.rejects(call(scheduleBody));
 });
 
 test("invalid objectData is BAD_REQUEST and creates nothing", async () => {

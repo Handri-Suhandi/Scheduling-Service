@@ -1,9 +1,9 @@
-import {eq} from "drizzle-orm";
+import {and, eq} from "drizzle-orm";
 import {db} from "../db/connection.js";
 import {account} from "../db/schema.js";
 import {newId} from "../db/id.js";
 
-async function findByPartnerUserId(partnerUserId){
+async function findByPartnerUserId(partner, partnerUserId){
     const rows = await db
         .select({
             id: account.id,
@@ -13,15 +13,15 @@ async function findByPartnerUserId(partnerUserId){
             status: account.status,
         })
         .from(account)
-        .where(eq(account.partnerUserId, partnerUserId))
+        .where(and(eq(account.partner, partner), eq(account.partnerUserId, partnerUserId)))
         .limit(1);
     return rows[0];
 }
 
-async function insertAccount(partner, partnerUserId, email, token){
+async function insertAccount(partner, partnerUserId, email, partnerToken, token){
     await db
         .insert(account)
-        .values({id: newId(), partner, partnerUserId, email, token})
+        .values({id: newId(), partner, partnerUserId, email, partnerToken, token})
         .onDuplicateKeyUpdate({set: {partnerUserId}});
 }
 
