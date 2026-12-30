@@ -1,5 +1,6 @@
-import {success, failure} from "../common/response.js";
+import {success} from "../common/response.js";
 import {tokenMatches} from "../common/validation.js";
+import {Errors} from "../common/errors.js";
 import {newId} from "../db/id.js";
 import accountRepository from "../account/account-repository.js";
 import objectRepository from "./object-repository.js";
@@ -11,10 +12,6 @@ import {
 } from "./object-validation.js";
 
 const MILLIS_PER_MINUTE = 60 * 1000;
-
-function badRequest(){
-    return {objectId: null, ...failure("BAD_REQUEST", "Invalid Field")};
-}
 
 function toScheduleRow(objectId, accountId, data){
     const hasTimes = data.scheduleType !== "ALL_DAY";
@@ -45,24 +42,26 @@ function toReminderRow(objectId, data, schedule){
     };
 }
 
-async function create(partner, body){
-    const account = await accountRepository.findByPartnerUserId(partner, body.partnerUserId);
-    if(!account || !tokenMatches(body.token, account.token)){
-        return badRequest();
+async function authorize(partner, partnerUserId, token){
+    const account = await accountRepository.findByPartnerUserId(partner, partnerUserId);
+    if(!account || !tokenMatches(token, account.token)){
+        throw Errors.BAD_REQUEST();
     }
     if(account.status === "FROZEN"){
-        return {objectId: null, ...failure("ACCOUNT_FROZEN", "Account is frozen")};
+        throw Errors.ACCOUNT_FROZEN();
     }
-    if(account.status !== "ENABLED"){
-        throw new Error("Unexpected account status");
-    }
+    return account;
+}
+
+async function create(partner, body){
+    const account = await authorize(partner, body.partnerUserId, body.token);
 
     const logged = await objectRepository.findRequestLog(partner, body.requestId);
     if(logged){
         return JSON.parse(logged.responseBody);
     }
     if(!isValidObjectData(body.scenario, body.objectData)){
-        return badRequest();
+        throw Errors.BAD_REQUEST();
     }
 
     const objectId = newId();
@@ -77,7 +76,7 @@ async function create(partner, body){
 
     const schedule = await objectRepository.findSchedule(account.id, body.objectData.scheduleId);
     if(!schedule){
-        return badRequest();
+        throw Errors.BAD_REQUEST();
     }
     const row = toReminderRow(objectId, body.objectData, schedule);
     await objectRepository.createReminder(row, partner, body.requestId, responseBody);

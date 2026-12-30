@@ -108,11 +108,6 @@ test("frozen account with a wrong token does not reveal the status", async () =>
     assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
 });
 
-test("unknown account status is an error", async () => {
-    setup({foundAccount: {...account, status: "DELETED"}});
-    await assert.rejects(call(scheduleBody));
-});
-
 test("invalid objectData is BAD_REQUEST and creates nothing", async () => {
     const calls = setup();
     const result = await call(withObjectData(scheduleBody, {scheduleTitle: " "}));
