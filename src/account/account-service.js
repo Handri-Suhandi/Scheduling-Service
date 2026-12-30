@@ -1,27 +1,28 @@
+import crypto from "node:crypto";
 import repository from "./account-repository.js";
-import {isNonBlank, tokenMatches} from "../common/validation.js";
+import {tokenMatches} from "../common/validation.js";
+import {Errors} from "../common/errors.js";
 
 async function getInfo(partner, partnerUserId, token){
     const account = await repository.findByPartnerUserId(partner, partnerUserId);
     if(!account){
-        return {ok: true, data: {status: "UNREGISTERED"}};
+        return {status: "UNREGISTERED"};
     }
-    if(!isNonBlank(token) || !tokenMatches(token, account.token)){
-        return {ok: false};
+    if(!tokenMatches(token, account.token)){
+        throw Errors.BAD_REQUEST();
     }
-    if (account.status === "FROZEN"){
-        return {ok: true, data: {status: "FROZEN"}};
-    }
-    if (account.status === "ENABLED"){
-        return {ok: true, data: {status: "REGISTERED"}};
-    }
-    throw new Error(`Unexpected account status: ${account.status}`);
+    const status = account.status === "ENABLED" ? "REGISTERED" : account.status;
+    return {status};
 }
 
-async function bind(partner, partnerUserId, email, token){
-    await repository.insertAccount(partner, partnerUserId, email, token);
-    const account = await repository.findByPartnerUserId(partner, partnerUserId);
-    return {token: account.token, status: account.status};
+async function bind(partner, partnerUserId, email, partnerToken){
+    const existing = await repository.findByPartnerUserId(partner, partnerUserId);
+    if(existing){
+        return {token: existing.token, status: existing.status};
+    }
+    const token = crypto.randomBytes(32).toString("hex");
+    await repository.insertAccount(partner, partnerUserId, email, partnerToken, token);
+    return {token, status: "ENABLED"};
 }
 
 export default {getInfo, bind};

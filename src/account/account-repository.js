@@ -18,10 +18,10 @@ async function findByPartnerUserId(partner, partnerUserId){
     return rows[0];
 }
 
-async function insertAccount(partner, partnerUserId, email, token){
+async function insertAccount(partner, partnerUserId, email, partnerToken, token){
     await db
         .insert(account)
-        .values({id: newId(), partner, partnerUserId, email, token})
+        .values({id: newId(), partner, partnerUserId, email, partnerToken, token})
         .onDuplicateKeyUpdate({set: {partnerUserId}});
 }
 
