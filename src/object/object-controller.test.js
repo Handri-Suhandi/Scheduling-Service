@@ -8,7 +8,7 @@ process.env.DB_PORT = "3306";
 
 const {default: accountRepository} = await import("../account/account-repository.js");
 const {default: objectRepository} = await import("./object-repository.js");
-const {objectCreate} = await import("./object-controller.js");
+const {objectCreate, objectDelete} = await import("./object-controller.js");
 
 const PARTNER = "GETSUYOUBI_ID";
 const REQUEST_ID = "3f2a9c7e1b4d8f6a2c5e9b0d4f7a1c3e";
@@ -47,13 +47,16 @@ function withObjectData(body, changes){
 
 function setup(options = {}){
     const foundAccount = "foundAccount" in options ? options.foundAccount : account;
-    const {logged, schedule} = options;
-    const calls = {findAccount: [], createSchedule: [], createReminder: []};
+    const {logged, schedule, reminder} = options;
+    const calls = {findAccount: [], createSchedule: [], createReminder: [], deleteSchedule: [], deleteReminder: []};
     accountRepository.findByPartnerUserId = async (...args) => { calls.findAccount.push(args); return foundAccount; };
     objectRepository.findRequestLog = async () => logged;
     objectRepository.findSchedule = async () => schedule;
+    objectRepository.findReminder = async () => reminder;
     objectRepository.createSchedule = async (...args) => { calls.createSchedule.push(args); };
     objectRepository.createReminder = async (...args) => { calls.createReminder.push(args); };
+    objectRepository.deleteSchedule = async (...args) => { calls.deleteSchedule.push(args); };
+    objectRepository.deleteReminder = async (...args) => { calls.deleteReminder.push(args); };
     return calls;
 }
 
@@ -193,4 +196,91 @@ test("reminder offset over 2 hours is BAD_REQUEST", async () => {
     const result = await call(withObjectData(reminderBody, {reminderTime: 3, reminderTimeLevel: "HOUR"}));
     assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
     assert.strictEqual(calls.createReminder.length, 0);
+});
+
+const deleteScheduleBody = {
+    partnerUserId: "user1",
+    token: "tok123",
+    requestId: REQUEST_ID,
+    objectId: "sched1",
+    scenario: "SCHEDULE",
+};
+
+const deleteReminderBody = {
+    ...deleteScheduleBody,
+    objectId: "rem1",
+    scenario: "REMINDER",
+};
+
+async function callDelete(body, partner = PARTNER){
+    let result;
+    const res = {
+        status() { return this; },
+        json(payload) { result = payload; return payload; },
+    };
+    await objectDelete({body, partner}, res);
+    return result;
+}
+
+test("delete with missing objectId is BAD_REQUEST and deletes nothing", async () => {
+    const calls = setup();
+    const result = await callDelete({...deleteScheduleBody, objectId: " "});
+    assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
+    assert.strictEqual("objectId" in result, false);
+    assert.strictEqual(calls.deleteSchedule.length, 0);
+});
+
+test("delete with frozen account is ACCOUNT_FROZEN", async () => {
+    const calls = setup({foundAccount: {...account, status: "FROZEN"}});
+    const result = await callDelete(deleteScheduleBody);
+    assert.strictEqual(result.resultInfo.responseCode, "ACCOUNT_FROZEN");
+    assert.strictEqual(calls.deleteSchedule.length, 0);
+});
+
+test("delete replayed requestId returns stored response and deletes nothing", async () => {
+    const stored = {resultInfo: {success: true, responseCode: "SUCCESS", responseMessage: "Successful"}};
+    const calls = setup({logged: {responseBody: JSON.stringify(stored)}});
+    const result = await callDelete(deleteScheduleBody);
+    assert.deepStrictEqual(result, stored);
+    assert.strictEqual(calls.deleteSchedule.length, 0);
+});
+
+test("delete unknown or already-deleted schedule is BAD_REQUEST", async () => {
+    const calls = setup({schedule: undefined});
+    const result = await callDelete(deleteScheduleBody);
+    assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
+    assert.strictEqual(calls.deleteSchedule.length, 0);
+});
+
+test("delete schedule soft-deletes it and saves request log", async () => {
+    const calls = setup({schedule: {id: "sched1", type: "NORMAL", startTime: "2026-10-27 10:00:00"}});
+    const result = await callDelete(deleteScheduleBody);
+    assert.strictEqual(result.resultInfo.responseCode, "SUCCESS");
+    assert.strictEqual("objectId" in result, false);
+    assert.strictEqual(calls.deleteSchedule.length, 1);
+    const [accountId, scheduleId, partner, requestId, responseBody] = calls.deleteSchedule[0];
+    assert.strictEqual(accountId, account.id);
+    assert.strictEqual(scheduleId, "sched1");
+    assert.strictEqual(partner, PARTNER);
+    assert.strictEqual(requestId, REQUEST_ID);
+    assert.deepStrictEqual(JSON.parse(responseBody), result);
+});
+
+test("delete unknown or already-deleted reminder is BAD_REQUEST", async () => {
+    const calls = setup({reminder: undefined});
+    const result = await callDelete(deleteReminderBody);
+    assert.strictEqual(result.resultInfo.responseCode, "BAD_REQUEST");
+    assert.strictEqual(calls.deleteReminder.length, 0);
+});
+
+test("delete reminder soft-deletes it and saves request log", async () => {
+    const calls = setup({reminder: {id: "rem1", scheduleId: "sched1"}});
+    const result = await callDelete(deleteReminderBody);
+    assert.strictEqual(result.resultInfo.responseCode, "SUCCESS");
+    assert.strictEqual(calls.deleteReminder.length, 1);
+    const [reminderId, partner, requestId, responseBody] = calls.deleteReminder[0];
+    assert.strictEqual(reminderId, "rem1");
+    assert.strictEqual(partner, PARTNER);
+    assert.strictEqual(requestId, REQUEST_ID);
+    assert.deepStrictEqual(JSON.parse(responseBody), result);
 });
