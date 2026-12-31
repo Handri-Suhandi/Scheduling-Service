@@ -83,4 +83,32 @@ async function create(partner, body){
     return response;
 }
 
-export default {create};
+async function remove(partner, body){
+    const account = await authorize(partner, body.partnerUserId, body.token);
+
+    const logged = await objectRepository.findRequestLog(partner, body.requestId);
+    if(logged){
+        return JSON.parse(logged.responseBody);
+    }
+
+    const response = success();
+    const responseBody = JSON.stringify(response);
+
+    if(body.scenario === "SCHEDULE"){
+        const schedule = await objectRepository.findSchedule(account.id, body.objectId);
+        if(!schedule){
+            throw Errors.BAD_REQUEST();
+        }
+        await objectRepository.deleteSchedule(account.id, body.objectId, partner, body.requestId, responseBody);
+        return response;
+    }
+
+    const reminder = await objectRepository.findReminder(account.id, body.objectId);
+    if(!reminder){
+        throw Errors.BAD_REQUEST();
+    }
+    await objectRepository.deleteReminder(body.objectId, partner, body.requestId, responseBody);
+    return response;
+}
+
+export default {create, remove};

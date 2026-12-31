@@ -5,7 +5,7 @@ import {signatureMiddleware, skipVerification} from "./security/middleware.js";
 import {accountInfo, accountBind} from "./account/account-controller.js";
 import {pool} from "./db/connection.js";
 import {loadPartnerKeys} from "./security/partners.js";
-import {objectCreate} from "./object/object-controller.js";
+import {objectCreate, objectDelete} from "./object/object-controller.js";
 
 const app = express();
 
@@ -19,6 +19,7 @@ app.post("/api/v1/ping", (req, res)=>{
 app.post("/api/v1/account/info", accountInfo);
 app.post("/api/v1/account/bind", accountBind);
 app.post("/api/v1/object/create", objectCreate);
+app.post("/api/v1/object/delete", objectDelete);
 
 app.use((err, req, res, next) => {
     if(err instanceof SyntaxError){
