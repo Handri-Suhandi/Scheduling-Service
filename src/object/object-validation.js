@@ -10,6 +10,7 @@ const MAX_REPEAT_INTERVAL = 30;
 const MAX_TEXT_LENGTH = 256;
 const REQUEST_ID_LENGTH = 32;
 const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+const SCENARIOS =["SCHEDULE", "REMINDER"];
 
 function isObject(value){
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -43,6 +44,12 @@ function isValidCommonFields(body){
         && isNonBlank(body.scenario)
         && typeof body.requestId === "string"
         && body.requestId.length === REQUEST_ID_LENGTH;
+}
+
+function isValidDeleteFields(body){
+    return isValidCommonFields(body)
+        && SCENARIOS.includes(body.scenario)
+        && isNonBlank(body.objectId);
 }
 
 function isValidSchedule(data){
@@ -110,4 +117,4 @@ function isValidObjectData(scenario, objectData){
     return false;
 }
 
-export {isValidCommonFields, isValidObjectData,formatUtcTimestamp, parseUtcTimestamp, MINUTES_PER_LEVEL};
+export {isValidCommonFields, isValidDeleteFields, isValidObjectData,formatUtcTimestamp, parseUtcTimestamp, MINUTES_PER_LEVEL};

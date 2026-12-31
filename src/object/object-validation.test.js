@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
-import {isValidCommonFields, isValidObjectData, formatUtcTimestamp, parseUtcTimestamp} from "./object-validation.js";
+import {isValidCommonFields, isValidDeleteFields, isValidObjectData, formatUtcTimestamp, parseUtcTimestamp} from "./object-validation.js";
 
 const REQUEST_ID = "3f2a9c7e1b4d8f6a2c5e9b0d4f7a1c3e";
 
@@ -142,4 +142,16 @@ test("formatUtcTimestamp gives yyyy-MM-dd HH:mm:ss in UTC", () => {
 test("formatUtcTimestamp and parseUtcTimestamp are inverse", () => {
     const text = "2026-12-31 23:59:59";
     assert.strictEqual(formatUtcTimestamp(parseUtcTimestamp(text)), text);
+});
+
+test("delete fields: valid body passes", () => {
+    assert.strictEqual(isValidDeleteFields({...body, objectId: "obj1"}), true);
+});
+
+test("delete fields: blank objectId is invalid", () => {
+    assert.strictEqual(isValidDeleteFields({...body, objectId: "  "}), false);
+});
+
+test("delete fields: unknown scenario is invalid", () => {
+    assert.strictEqual(isValidDeleteFields({...body, objectId: "obj1", scenario: "OTHER"}), false);
 });
