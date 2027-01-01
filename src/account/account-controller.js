@@ -1,49 +1,39 @@
 const {success, failure} = require("../common/response");
-const repository = require("./account-repository");
-const crypto = require("node:crypto");
+const {AppError, Errors} = require("../common/errors");
+const {isNonBlank} = require("../common/validation");
+const accountService = require("./account-service");
 
-function isNonBlank(value){
-    return typeof value === "string" && value.trim() !== "";
-}
-
-function badRequest(res){
-    return res.status(200).json({...failure("BAD_REQUEST", "Invalid Field"), status: null});
-}
-
-function tokenMatches(provided, stored) {
-    if (!isNonBlank(provided) || !isNonBlank(stored)) {
-        return false;
+function handleError(res, err){
+    if(err instanceof AppError){
+        return res.status(200).json({...failure(err.code, err.message), status: null});
     }
-    const a = Buffer.from(provided, "utf8");
-    const b = Buffer.from(stored, "utf8");
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
+    console.error(err);
+    return res.status(200).json({...failure("INTERNAL_SERVER_ERROR", "Internal Server Error"), status: null});
 }
 
 async function accountInfo(req, res){
-    const {partnerUserId, token} = req.body ?? {};
-
-    if(!isNonBlank(partnerUserId)){
-        return badRequest(res);
+    try {
+        const {partnerUserId, token} = req.body ?? {};
+        if(!isNonBlank(partnerUserId)) throw Errors.BAD_REQUEST();
+        const data = await accountService.getInfo(req.partner, partnerUserId, token);
+        return res.status(200).json(success(data));
+    } catch (err) {
+        return handleError(res, err);
     }
-
-    const account = await repository.findByPartnerUserId(partnerUserId);
-    if(!account){
-        return res.status(200).json(success({status : "UNREGISTERED"}));
-    }
-    if(account.partner !== req.partner){
-        return badRequest(res);
-    }
-    if(!isNonBlank(token) || !tokenMatches(token, account.token)){
-        return badRequest(res);
-    }
-    if (account.status === "FROZEN"){
-        return res.status(200).json(success({ status: "FROZEN" }));
-    }
-    if (account.status === "ENABLED"){
-        return res.status(200).json(success({ status: "REGISTERED" }));
-    }
-    throw new Error(`Unexpected account status: ${account.status}`);
-
 }
 
-module.exports = {accountInfo};
+async function accountBind(req, res){
+    try {
+        const {partnerId, partnerUserId, registrationData} = req.body ?? {};
+        const {email, token} = registrationData ?? {};
+        if(!isNonBlank(partnerId) || !isNonBlank(partnerUserId) || !isNonBlank(email) || !isNonBlank(token) || partnerId !== req.partner){
+            throw Errors.BAD_REQUEST();
+        }
+        const data = await accountService.bind(req.partner, partnerUserId, email, token);
+        return res.status(200).json(success(data));
+    } catch (err) {
+        return handleError(res, err);
+    }
+}
+
+module.exports = {accountInfo, accountBind};

@@ -1,4 +1,5 @@
 const mysql = require("mysql2/promise");
+const {drizzle} = require("drizzle-orm/mysql2");
 
 const required = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const missing = required.filter((name) => !process.env[name]);
@@ -26,4 +27,6 @@ const pool = mysql.createPool({
         :undefined,
 });
 
-module.exports = {pool};
+const db = drizzle(pool);
+
+module.exports = {pool, db};

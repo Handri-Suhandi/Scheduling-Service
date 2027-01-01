@@ -29,6 +29,9 @@ function signatureMiddleware(req, res, next) {
             return reject(res, "Invalid JSON");
         }
         req.partner = req.get("PARTNER");
+          if(!req.partner){
+            return reject(res, "Missing required header");
+          }
         return next();
     }
 
