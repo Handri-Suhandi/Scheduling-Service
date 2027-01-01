@@ -19,4 +19,4 @@ function failure(responseCode, responseMessage) {
     };
 }
 
-module.exports = {success, failure};
+export {success, failure};

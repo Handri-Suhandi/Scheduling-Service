@@ -1,16 +1,19 @@
-const crypto = require("node:crypto");
+import crypto from "node:crypto";
 
 function isNonBlank(value){
     return typeof value === "string" && value.trim() !== "";
 }
 
-function tokenMatches(provided, stored) {
-    if (!isNonBlank(provided) || !isNonBlank(stored)) {
+function tokenMatches(provided, stored){
+    if(!isNonBlank(provided) || !isNonBlank(stored)){
         return false;
     }
-    const a = Buffer.from(provided, "utf8");
-    const b = Buffer.from(stored, "utf8");
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
+    const providedBuffer = Buffer.from(provided, "utf8");
+    const storedBuffer = Buffer.from(stored, "utf8");
+    if(providedBuffer.length !== storedBuffer.length){
+        return false;
+    }
+    return crypto.timingSafeEqual(providedBuffer, storedBuffer);
 }
 
-module.exports = {isNonBlank, tokenMatches};
+export {isNonBlank, tokenMatches};

@@ -11,4 +11,4 @@ const Errors = {
     INTERNAL_SERVER_ERROR: () => new AppError("INTERNAL_SERVER_ERROR", "Internal Server Error"),
 };
 
-module.exports = {AppError, Errors};
+export {AppError, Errors};

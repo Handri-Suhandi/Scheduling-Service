@@ -1,13 +1,13 @@
-const test = require("node:test");
-const assert = require("node:assert");
+import test from "node:test";
+import assert from "node:assert";
 
 for (const name of ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]) {
     process.env[name] = "unused";
 }
 process.env.DB_PORT = "3306"
 
-const repository = require("./account-repository");
-const {accountInfo,accountBind} = require("./account-controller");
+const {default: repository} = await import("./account-repository.js");
+const {accountInfo, accountBind} = await import("./account-controller.js");
 
 const PARTNER = "GETSUYOUBI_ID";
 const account = { partner: PARTNER, partner_user_id: "user1", token: "tok123", status: "ENABLED" };

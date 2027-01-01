@@ -1,7 +1,7 @@
-const {success, failure} = require("../common/response");
-const {AppError, Errors} = require("../common/errors");
-const {isNonBlank} = require("../common/validation");
-const accountService = require("./account-service");
+import {success, failure} from "../common/response.js";
+import {AppError, Errors} from "../common/errors.js";
+import {isNonBlank} from "../common/validation.js";
+import accountService from "./account-service.js";
 
 function handleError(res, err){
     if(err instanceof AppError){
@@ -36,4 +36,4 @@ async function accountBind(req, res){
     }
 }
 
-module.exports = {accountInfo, accountBind};
+export {accountInfo, accountBind};

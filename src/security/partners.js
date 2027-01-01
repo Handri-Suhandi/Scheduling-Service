@@ -41,4 +41,4 @@ function getOwnPrivateKey(){
     return ownPrivateKey;
 }
 
-module.exports = {loadPartnerKeys, getPartnerPublicKey, getOwnPrivateKey};
+export {loadPartnerKeys, getPartnerPublicKey, getOwnPrivateKey};

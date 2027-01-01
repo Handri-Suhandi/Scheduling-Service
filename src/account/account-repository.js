@@ -1,11 +1,12 @@
-const crypto = require("crypto");
-const {and, eq} = require("drizzle-orm");
-const {db} = require("../db/connection");
-const {account} = require("../db/schema");
+import {and, eq} from "drizzle-orm";
+import {db} from "../db/connection.js";
+import {account} from "../db/schema.js";
+import {newId} from "../db/id.js";
 
 async function findByPartnerUserId(partner, partnerUserId){
     const rows = await db
         .select({
+            id: account.id,
             partner: account.partner,
             partner_user_id: account.partnerUserId,
             token: account.token,
@@ -20,8 +21,8 @@ async function findByPartnerUserId(partner, partnerUserId){
 async function insertAccount(partner, partnerUserId, email, partnerToken, token){
     await db
         .insert(account)
-        .values({id: crypto.randomUUID().replaceAll("-", ""), partner, partnerUserId, email, partnerToken, token})
+        .values({id: newId(), partner, partnerUserId, email, partnerToken, token})
         .onDuplicateKeyUpdate({set: {partnerUserId}});
 }
 
-module.exports = {findByPartnerUserId, insertAccount};
+export default {findByPartnerUserId, insertAccount};

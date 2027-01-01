@@ -1,6 +1,6 @@
-const {failure} = require("../common/response");
-const {verify} = require("./verifying");
-const {getPartnerPublicKey} = require("./partners");
+import {failure} from "../common/response.js";
+import {verify} from "./verifying.js";
+import {getPartnerPublicKey} from "./partners.js";
 
 const MAX_DRIFT_MS = 5 * 60 * 1000;
 
@@ -82,4 +82,4 @@ function signatureMiddleware(req, res, next) {
 
 }
 
-module.exports = {signatureMiddleware, skipVerification};
+export {signatureMiddleware, skipVerification};

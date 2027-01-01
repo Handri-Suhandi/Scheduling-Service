@@ -1,7 +1,7 @@
-const crypto = require("node:crypto");
-const repository = require("./account-repository");
-const {tokenMatches} = require("../common/validation");
-const {Errors} = require("../common/errors");
+import crypto from "node:crypto";
+import repository from "./account-repository.js";
+import {tokenMatches} from "../common/validation.js";
+import {Errors} from "../common/errors.js";
 
 async function getInfo(partner, partnerUserId, token){
     const account = await repository.findByPartnerUserId(partner, partnerUserId);
@@ -25,4 +25,4 @@ async function bind(partner, partnerUserId, email, partnerToken){
     return {token, status: "ENABLED"};
 }
 
-module.exports = {getInfo, bind};
+export default {getInfo, bind};

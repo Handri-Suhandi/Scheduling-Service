@@ -1,4 +1,4 @@
-const crypto = require("node:crypto");
+import crypto from "node:crypto";
 
 function verify(partnerId, epochMilli, rawBody, signature, publicKey){
     const signingPayload = `${partnerId}+${epochMilli}+${rawBody}`;
@@ -8,4 +8,4 @@ function verify(partnerId, epochMilli, rawBody, signature, publicKey){
     .verify(publicKey, signature, "base64");
 }
 
-module.exports = {verify};
+export {verify};
